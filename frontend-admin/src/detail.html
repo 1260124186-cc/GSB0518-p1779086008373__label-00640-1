@@ -257,7 +257,7 @@
     <script type="module">
         import { SKILLS } from './js/mock-data.js';
         import { showToast, checkAuth, DEFAULT_SKILL_IMAGE } from './js/utils.js';
-        import { renderRatings, initRatingForm, calculateAverageRating, getSkillRatings } from './js/rating.js';
+        import { renderRatings, initRatingForm, updateSkillStats } from './js/rating.js';
         import './js/main.js';
 
         // 登录验证 - 未登录则跳转到登录页
@@ -432,18 +432,7 @@
                 initRatingForm(skill.id, ratingFormContainer);
             }
 
-            // 更新统计信息
-            const avgRatingEl = document.getElementById('avgRating');
-            const exchangeCountEl = document.getElementById('exchangeCount');
-            if (avgRatingEl) {
-                const avgRating = calculateAverageRating(skill.id);
-                avgRatingEl.textContent = avgRating > 0 ? `${avgRating}分` : '-';
-            }
-            if (exchangeCountEl) {
-                const ratings = getSkillRatings(skill.id);
-                const completedCount = ratings.filter(r => r.exchangeCompleted).length;
-                exchangeCountEl.textContent = `${completedCount}次`;
-            }
+            updateSkillStats(skill.id);
         }
     </script>
 </body>
