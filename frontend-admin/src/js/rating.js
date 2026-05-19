@@ -43,6 +43,23 @@ export function calculateAverageRating(skillId) {
     return (sum / ratings.length).toFixed(1);
 }
 
+// 更新技能统计信息（侧边栏显示）
+export function updateSkillStats(skillId) {
+    const avgRatingEl = document.getElementById('avgRating');
+    const exchangeCountEl = document.getElementById('exchangeCount');
+
+    if (avgRatingEl) {
+        const avgRating = calculateAverageRating(skillId);
+        avgRatingEl.textContent = avgRating > 0 ? `${avgRating}分` : '-';
+    }
+
+    if (exchangeCountEl) {
+        const ratings = getSkillRatings(skillId);
+        const completedCount = ratings.filter(r => r.exchangeCompleted).length;
+        exchangeCountEl.textContent = `${completedCount}次`;
+    }
+}
+
 // 渲染评价列表
 export function renderRatings(skillId, container) {
     const ratings = getSkillRatings(skillId);
@@ -206,11 +223,11 @@ function handleRatingSubmit(skillId, form) {
     if (saved) {
         showToast('评价提交成功！', 'success');
         form.reset();
-        // 重新渲染评价列表
         const ratingsContainer = document.querySelector('.ratings-container');
         if (ratingsContainer) {
             renderRatings(skillId, ratingsContainer);
         }
+        updateSkillStats(skillId);
     } else {
         showToast('评价提交失败，请重试', 'error');
     }
