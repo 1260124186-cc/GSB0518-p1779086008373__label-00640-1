@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布技能 - Skill Bank</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container nav-content">
+                <a href="index.html" class="logo"><span style="color:var(--accent-color)">⚡</span> Skill Bank</a>
+                <ul class="nav-main-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="skills.html">技能广场</a></li>
+                    <li><a href="stories.html">达人故事</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+                <ul class="nav-actions">
+                    <li><a href="publish.html" class="btn btn-primary btn-sm" style="color:white; padding: 6px 16px;">发布技能</a></li>
+                    <li><a href="login.html">登录</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container section" style="margin-top: calc(var(--header-height) + var(--space-md));">
+            <div class="card" style="max-width: 800px; margin: 42px auto 0;">
+                <h2 class="mb-lg">发布我的技能</h2>
+
+                <form id="publishForm">
+                    <div class="grid-cols-2">
+                        <div class="form-group">
+                            <label class="form-label required">技能名称</label>
+                            <input type="text" class="form-input" required placeholder="例如：日语入门教学" id="skillName">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">所属分类</label>
+                            <select class="form-select" required id="category">
+                                <option value="">请选择分类</option>
+                                <option value="design">设计创作</option>
+                                <option value="tech">编程技术</option>
+                                <option value="life">生活方式</option>
+                                <option value="office">职场技能</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">技能描述</label>
+                        <textarea class="form-textarea" required placeholder="详细描述你能提供的技能内容..." id="description"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">我想交换</label>
+                        <input type="text" class="form-input" required placeholder="例如：吉他教学、健身指导" id="exchange">
+                    </div>
+
+                    <div class="grid-cols-2">
+                        <div class="form-group">
+                            <label class="form-label required">所在城市</label>
+                            <input type="text" class="form-input" required placeholder="例如：上海" id="city">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">联系方式</label>
+                            <input type="text" class="form-input" required placeholder="微信号/手机号" id="contact">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">技能图片上传（可选）</label>
+                        <div style="border: 2px dashed #E2E8F0; padding: var(--space-xl); text-align: center; border-radius: var(--border-radius-md); cursor: pointer; transition: all var(--transition-base);" id="uploadArea">
+                            <span class="icon icon-lg" style="display: block; margin-bottom: var(--space-sm);">📷</span>
+                            <span style="color: var(--text-secondary);">点击或拖拽上传图片</span>
+                            <p style="font-size: var(--font-size-xs); color: var(--text-light); margin-top: var(--space-xs);">未上传将使用默认图片</p>
+                        </div>
+                        <div id="uploadPreview" style="display: none; margin-top: var(--space-md);">
+                            <img id="previewImg" src="" alt="预览" style="max-width: 200px; border-radius: var(--border-radius-md);">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-md justify-end" style="margin-top: var(--space-xl);">
+                        <button type="button" class="btn btn-outline" onclick="history.back()">取消</button>
+                        <button type="submit" class="btn btn-primary">立即发布</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <!-- Footer content will be rendered by footer.js -->
+    </footer>
+
+    <script type="module">
+        import { showToast, checkAuth, validateForm, DEFAULT_SKILL_IMAGE } from './js/utils.js';
+        import './js/main.js';
+
+        // Check Login
+        if (!checkAuth()) {
+            showToast('请先登录', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+
+        const form = document.getElementById('publishForm');
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadPreview = document.getElementById('uploadPreview');
+        const previewImg = document.getElementById('previewImg');
+
+        // 初始化预览图片为默认图片（但不显示预览区域，直到用户上传）
+        previewImg.src = DEFAULT_SKILL_IMAGE;
+
+        // Upload interaction
+        uploadArea.addEventListener('click', () => {
+            // Simulate file selection
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        previewImg.src = e.target.result;
+                        uploadPreview.style.display = 'block';
+                        uploadArea.style.borderColor = 'var(--success-color)';
+                        uploadArea.innerHTML = '<span style="color: var(--success-color);">✓ 图片已选择</span>';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--primary-color)';
+            uploadArea.style.background = 'var(--primary-light)';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#E2E8F0';
+            uploadArea.style.background = 'transparent';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#E2E8F0';
+            uploadArea.style.background = 'transparent';
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    uploadPreview.style.display = 'block';
+                    uploadArea.style.borderColor = 'var(--success-color)';
+                    uploadArea.innerHTML = '<span style="color: var(--success-color);">✓ 图片已选择</span>';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (!validateForm(form)) {
+                showToast('请完善所有必填信息', 'error');
+                return;
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            // 获取表单数据
+            // 如果没有上传图片，使用默认图片
+            const imageSrc = previewImg.src && previewImg.src.trim() !== ''
+                ? previewImg.src
+                : DEFAULT_SKILL_IMAGE;
+
+            const skillData = {
+                id: Date.now(), // 使用时间戳作为ID
+                title: document.getElementById('skillName').value,
+                category: document.getElementById('category').value,
+                desc: document.getElementById('description').value,
+                exchange: document.getElementById('exchange').value,
+                location: document.getElementById('city').value,
+                author: checkAuth()?.name || '用户',
+                authorAvatar: checkAuth()?.avatar || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+',
+                image: imageSrc
+            };
+
+            // 保存到localStorage
+            try {
+                let skills = JSON.parse(localStorage.getItem('sb_skills') || '[]');
+                skills.unshift(skillData); // 添加到开头
+                localStorage.setItem('sb_skills', JSON.stringify(skills));
+            } catch (error) {
+                console.error('保存技能数据失败:', error);
+            }
+
+            // Mock submit
+            setTimeout(() => {
+                showToast('发布成功！技能已添加到列表', 'success');
+                setTimeout(() => {
+                    window.location.href = 'skills.html';
+                }, 1500);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

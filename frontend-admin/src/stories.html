@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>达人故事 - Skill Bank</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        /* 故事卡片优化样式 */
+        .story-card {
+            overflow: hidden;
+            background: var(--bg-surface);
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition-smooth);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .story-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .story-media-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            padding: var(--space-lg);
+            background: linear-gradient(135deg, var(--bg-sidebar) 0%, var(--bg-surface) 100%);
+            border-radius: var(--border-radius-lg);
+        }
+
+        .story-image-wrapper {
+            position: relative;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .story-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .story-card:hover .story-image {
+            transform: scale(1.03);
+        }
+
+        .story-image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: var(--space-md);
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+        }
+
+        .story-image-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(8px);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+
+        /* 视频区域样式 */
+        .story-video-wrapper {
+            background: var(--bg-surface);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-md);
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .video-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+        }
+
+        .video-label {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: var(--font-size-xs);
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 6px 12px;
+            background: var(--primary-light);
+            border-radius: var(--border-radius-full);
+        }
+
+        .video-duration {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .story-video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .story-video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* 内容区域样式 */
+        .story-content-section {
+            flex: 1;
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .story-header {
+            margin-bottom: var(--space-lg);
+        }
+
+        .story-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: var(--space-md);
+            line-height: 1.3;
+        }
+
+        .story-author-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .author-avatars {
+            display: flex;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid var(--bg-surface);
+            object-fit: cover;
+            margin-left: -12px;
+        }
+
+        .author-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .author-names {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .author-label {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .story-text {
+            color: var(--text-secondary);
+            line-height: var(--line-height-relaxed);
+            font-size: var(--font-size-base);
+            margin-bottom: var(--space-lg);
+        }
+
+        .story-stats {
+            display: flex;
+            gap: var(--space-lg);
+            padding: var(--space-md) 0;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            margin-bottom: var(--space-lg);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .story-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .story-tag {
+            padding: 4px 12px;
+            background: var(--bg-sidebar);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+            transition: all var(--transition-base);
+        }
+
+        .story-tag:hover {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        /* 音频播放器样式 */
+        .audio-player-container {
+            background: linear-gradient(135deg, var(--bg-sidebar) 0%, var(--bg-surface) 100%);
+            padding: var(--space-md);
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            transition: all var(--transition-base);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .audio-player-container:hover {
+            background: var(--bg-hover);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .audio-play-btn {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: var(--font-size-2xl);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .audio-play-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .audio-play-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .audio-play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .audio-play-btn.playing {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+        }
+
+        .audio-play-btn.playing:hover {
+            box-shadow: 0 6px 20px rgba(245, 166, 35, 0.4);
+        }
+
+        .audio-icon {
+            position: relative;
+            z-index: 1;
+            transition: transform var(--transition-base);
+        }
+
+        .audio-play-btn:hover .audio-icon {
+            transform: scale(1.1);
+        }
+
+        .audio-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .audio-title {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .audio-subtitle {
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: var(--space-sm);
+        }
+
+        .audio-progress {
+            margin-top: var(--space-sm);
+        }
+
+        .audio-progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .audio-progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 2px;
+            transition: width 0.2s ease;
+            width: 0%;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .audio-stop-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--error-color);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: var(--font-size-base);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .audio-stop-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .story-card {
+                flex-direction: column !important;
+            }
+
+            .story-media-section,
+            .story-content-section {
+                padding: var(--space-md);
+            }
+
+            .story-title {
+                font-size: var(--font-size-xl);
+            }
+
+            .story-stats {
+                gap: var(--space-md);
+            }
+
+            .audio-player-container {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .story-image {
+                height: 180px;
+            }
+
+            .story-stats {
+                flex-wrap: wrap;
+                gap: var(--space-sm);
+            }
+
+            .stat-item {
+                flex: 1;
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container nav-content">
+                <a href="index.html" class="logo"><span style="color:var(--accent-color)">⚡</span> Skill Bank</a>
+                <ul class="nav-main-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="skills.html">技能广场</a></li>
+                    <li><a href="stories.html">达人故事</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+                <ul class="nav-actions">
+                    <li><a href="publish.html" class="btn btn-primary btn-sm" style="color:white; padding: 6px 16px;">发布技能</a></li>
+                    <li><a href="login.html">登录</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container section" style="margin-top: calc(var(--header-height) + var(--space-md));">
+            <h1 class="text-center mt-md mb-md">交换改变生活</h1>
+            <p class="text-center text-secondary mb-lg" style="max-width: 700px; margin: 0 auto var(--space-xxl) auto;">
+                每一个技能交换背后，都是一段有趣的经历。听听他们的故事，感受共享的力量。
+            </p>
+
+            <div id="storiesList" class="flex flex-col gap-xl">
+                <!-- JS Populated -->
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <!-- Footer content will be rendered by footer.js -->
+    </footer>
+
+    <script type="module">
+        import { STORIES } from './js/mock-data.js';
+        import { checkAuth, showToast } from './js/utils.js';
+        import { AudioPlayer } from './js/audio-player.js';
+        import './js/main.js';
+
+        // 登录验证 - 未登录则跳转到登录页
+        if (!checkAuth()) {
+            showToast('请先登录', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1000);
+        }
+
+        const list = document.getElementById('storiesList');
+
+        // 贴合技能交换主题的视频配置
+        const storyVideos = [
+            {
+                // 程序员与瑜伽老师 - 编程/健身相关
+                bvid: 'BV1ey4y1v7Jh',
+                title: '程序员的一天',
+                duration: '5:32'
+            },
+            {
+                // 法语与烘焙 - 语言学习/烘焙相关
+                bvid: 'BV1Lx411w7VD',
+                title: '烘焙入门教程',
+                duration: '8:15'
+            },
+            {
+                // 设计师与程序员 - 设计/编程协作
+                bvid: 'BV1et411b73Z',
+                title: '设计师与开发者协作',
+                duration: '6:48'
+            }
+        ];
+
+        // 故事对应的技能标签
+        const storyTags = [
+            ['前端开发', '瑜伽', '网站建设', '健康生活'],
+            ['法语学习', '烘焙技巧', '文化交流', '美食'],
+            ['UI设计', 'React', 'Figma', '团队协作']
+        ];
+
+        // 故事统计数据
+        const storyStats = [
+            { exchanges: 12, hours: 36, rating: 4.9 },
+            { exchanges: 8, hours: 24, rating: 4.8 },
+            { exchanges: 15, hours: 45, rating: 5.0 }
+        ];
+
+        STORIES.forEach((story, index) => {
+            const isEven = index % 2 === 0;
+            const item = document.createElement('div');
+            item.className = 'card story-card flex gap-lg';
+            item.style.flexDirection = isEven ? 'row' : 'row-reverse';
+            item.style.alignItems = 'stretch';
+            item.style.padding = '0';
+            item.style.overflow = 'hidden';
+
+            // Responsive
+            if (window.innerWidth < 768) {
+                item.style.flexDirection = 'column';
+            }
+
+            const video = storyVideos[index % storyVideos.length];
+            const tags = storyTags[index % storyTags.length];
+            const stats = storyStats[index % storyStats.length];
+
+            // 生成头像（模拟两个人的头像）
+            const avatarColors = [
+                ['#4A8AE2', '#F5A623'],
+                ['#2ECC71', '#9B59B6'],
+                ['#E74C3C', '#3498DB']
+            ];
+            const colors = avatarColors[index % avatarColors.length];
+            const names = story.author.split(' & ');
+
+            item.innerHTML = `
+                <div class="story-media-section">
+                    <div class="story-image-wrapper">
+                        <img src="${story.image}"
+                             alt="${story.title}"
+                             class="story-image"
+                             data-fallback="${story.imageFallback || 'images/stories/story-3-teamwork.svg'}"
+                             onerror="(function(img) { if(img.src !== img.dataset.fallback) { img.onerror = null; img.src = img.dataset.fallback; img.style.objectFit = 'cover'; } })(this)">
+                        <div class="story-image-overlay">
+                            <span class="story-image-tag">✨ 真实故事</span>
+                        </div>
+                    </div>
+                    <div class="story-video-wrapper">
+                        <div class="video-header">
+                            <span class="video-label">🎬 访谈视频</span>
+                            <span class="video-duration">⏱ ${video.duration}</span>
+                        </div>
+                        <div class="story-video-container">
+                            <iframe src="https://player.bilibili.com/player.html?bvid=${video.bvid}&page=1&high_quality=1&danmaku=0"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    framespacing="0"
+                                    allowfullscreen="true"
+                                    title="${story.title} - 人物访谈">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+                <div class="story-content-section">
+                    <div>
+                        <div class="story-header">
+                            <h2 class="story-title">${story.title}</h2>
+                            <div class="story-author-info">
+                                <div class="author-avatars">
+                                    <div class="author-avatar" style="background: ${colors[0]}; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">${names[0] ? names[0].charAt(0) : 'A'}</div>
+                                    <div class="author-avatar" style="background: ${colors[1]}; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">${names[1] ? names[1].charAt(0) : 'B'}</div>
+                                </div>
+                                <div>
+                                    <div class="author-names">${story.author}</div>
+                                    <div class="author-label">技能交换达人</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="story-text">${story.content}</p>
+                        <div class="story-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">${stats.exchanges}</span>
+                                <span class="stat-label">次交换</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">${stats.hours}h</span>
+                                <span class="stat-label">学习时长</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">${stats.rating}</span>
+                                <span class="stat-label">满意度</span>
+                            </div>
+                        </div>
+                        <div class="story-tags">
+                            ${tags.map(tag => `<span class="story-tag">#${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="audio-player-wrapper" data-story-id="${story.id}"></div>
+                </div>
+            `;
+            list.appendChild(item);
+
+            // 初始化音频播放器
+            const audioWrapper = item.querySelector('.audio-player-wrapper');
+            if (audioWrapper) {
+                new AudioPlayer(audioWrapper, story.content, story.title);
+            }
+        });
+    </script>
+</body>
+</html>

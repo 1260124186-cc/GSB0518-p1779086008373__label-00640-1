@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Bank - 城市闲置技能交换平台</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        /* Hero Section - 明确的视觉分层 */
+        .hero {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: var(--header-height);
+        }
+
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
+        .hero-content {
+            z-index: 2;
+            text-align: center;
+            background: rgba(255,255,255,0.95);
+            padding: var(--space-xxl);
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-lg);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Video Section - 明确的分区 */
+        .video-section {
+            background: var(--bg-surface);
+            padding: var(--space-lg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-card);
+        }
+
+        .video-section img {
+            width: 100%;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-md);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-sidebar) 100%);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: var(--border-radius-lg);
+        }
+
+        /* 低碳共享理念展示 - 符合平台风格 */
+        .low-carbon-banner {
+            background: var(--bg-surface);
+            padding: var(--space-xxl);
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            margin: var(--space-xxl) 0;
+            border: 2px solid var(--success-light);
+            background-image:
+                linear-gradient(135deg, var(--success-light) 0%, rgba(46, 204, 113, 0.05) 50%, var(--bg-surface) 100%);
+            transition: all var(--transition-smooth);
+        }
+
+        .low-carbon-banner:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .low-carbon-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        .low-carbon-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--success-light) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite reverse;
+            opacity: 0.4;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            50% {
+                transform: translateY(-20px) scale(1.1);
+            }
+        }
+
+        .low-carbon-content {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: var(--space-xxl);
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .low-carbon-icon {
+            font-size: var(--font-size-4xl);
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--success-light) 0%, var(--primary-light) 100%);
+            border-radius: 50%;
+            border: 4px solid var(--success-color);
+            box-shadow: 0 8px 24px rgba(46, 204, 113, 0.25), inset 0 2px 8px rgba(255, 255, 255, 0.5);
+            animation: pulse 3s ease-in-out infinite;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .low-carbon-icon::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success-color), var(--primary-color));
+            opacity: 0.1;
+            animation: rotate 10s linear infinite;
+            z-index: -1;
+        }
+
+        .low-carbon-icon::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 3px solid var(--success-color);
+            opacity: 0.3;
+            animation: ripple 2s ease-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: var(--shadow-md);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: var(--shadow-lg);
+            }
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            100% {
+                transform: scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .low-carbon-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .low-carbon-title {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            position: relative;
+        }
+
+        .low-carbon-title::before {
+            content: '🌱';
+            font-size: var(--font-size-3xl);
+            animation: bounce 2s ease-in-out infinite;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: var(--success-light);
+            border-radius: 50%;
+            border: 2px solid var(--success-color);
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .low-carbon-description {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xl);
+            line-height: var(--line-height-relaxed);
+            font-size: var(--font-size-lg);
+            position: relative;
+            padding-left: var(--space-lg);
+            border-left: 3px solid var(--success-color);
+        }
+
+        .low-carbon-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .low-carbon-stat {
+            background: var(--bg-surface);
+            padding: var(--space-xl);
+            border-radius: var(--border-radius-lg);
+            border: 2px solid var(--success-light);
+            text-align: center;
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            background-image: linear-gradient(135deg, var(--bg-surface) 0%, var(--success-light) 100%);
+        }
+
+        .low-carbon-stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(46, 204, 113, 0.1), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .low-carbon-stat::after {
+            content: '';
+            position: absolute;
+            top: var(--space-sm);
+            right: var(--space-sm);
+            width: 40px;
+            height: 40px;
+            background: var(--success-light);
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+
+        .low-carbon-stat:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: var(--success-color);
+            box-shadow: 0 12px 32px rgba(46, 204, 113, 0.2);
+            background-image: linear-gradient(135deg, var(--success-light) 0%, var(--bg-surface) 100%);
+        }
+
+        .low-carbon-stat:hover::before {
+            left: 100%;
+        }
+
+        .low-carbon-stat:hover::after {
+            opacity: 0.8;
+            transform: scale(1.2);
+        }
+
+        .low-carbon-stat-value {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            display: block;
+            margin-bottom: var(--space-sm);
+            background: linear-gradient(135deg, var(--success-color) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+            line-height: 1.2;
+        }
+
+        .low-carbon-stat-label {
+            font-size: var(--font-size-base);
+            color: var(--text-secondary);
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 968px) {
+            .low-carbon-content {
+                grid-template-columns: 1fr;
+                gap: var(--space-xl);
+                text-align: center;
+            }
+
+            .low-carbon-icon {
+                margin: 0 auto;
+            }
+
+            .low-carbon-stats {
+                grid-template-columns: 1fr;
+                gap: var(--space-md);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .low-carbon-banner {
+                padding: var(--space-xl);
+            }
+
+            .low-carbon-title {
+                font-size: var(--font-size-2xl);
+            }
+
+            .low-carbon-description {
+                font-size: var(--font-size-base);
+            }
+
+            .low-carbon-stat-value {
+                font-size: var(--font-size-2xl);
+            }
+        }
+
+        .eco-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 4px 10px;
+            background: var(--success-light);
+            color: var(--success-color);
+            border-radius: 12px;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header - 明确的视觉分层 -->
+    <header>
+        <nav class="navbar">
+            <div class="container nav-content">
+                <a href="index.html" class="logo">
+                    <span style="color:var(--accent-color)">⚡</span> Skill Bank
+                </a>
+                <ul class="nav-main-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="skills.html">技能广场</a></li>
+                    <li><a href="stories.html">达人故事</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+                <ul class="nav-actions">
+                    <li><a href="publish.html" class="btn btn-primary btn-sm" style="color:white; padding: 6px 16px;">发布技能</a></li>
+                    <li><a href="login.html">登录</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content - 明确的分区 -->
+    <main>
+        <!-- Hero Slider -->
+        <section class="hero" id="heroSlider">
+            <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1920&h=600&fit=crop');">
+                <div class="hero-content">
+                    <h1>用你的闲置技能<br>换取无限可能</h1>
+                    <p class="mb-lg">连接城市中的每一种才华，让分享创造价值</p>
+                    <a href="skills.html" class="btn btn-primary">开始交换</a>
+                </div>
+            </div>
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1552664730-d307ca884978?w=1920&h=600&fit=crop');">
+                <div class="hero-content">
+                    <h1>设计换编程<br>英语换烘焙</h1>
+                    <p class="mb-lg">低成本学习，高质量社交</p>
+                    <a href="login.html#register" class="btn btn-accent">加入社区</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Arrivals Section - 卡片区域 -->
+        <section class="section">
+            <div class="container">
+                <h2 class="text-center mt-lg mb-lg">今日新增技能</h2>
+                <div class="grid-cols-4" id="newSkillsList">
+                    <!-- Loaded via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 低碳共享理念展示 -->
+        <section class="section">
+            <div class="container">
+                <div class="low-carbon-banner">
+                    <div class="low-carbon-content">
+                        <div class="low-carbon-icon">🌱</div>
+                        <div class="low-carbon-text">
+                            <h2 class="low-carbon-title">响应"低碳共享"理念</h2>
+                            <p class="low-carbon-description">
+                                通过技能交换，我们不仅降低了学习成本，更减少了资源浪费。每一次交换都是对环保的贡献，
+                                让知识在流动中创造价值，让城市在共享中更加绿色。
+                            </p>
+                            <div class="low-carbon-stats">
+                                <div class="low-carbon-stat">
+                                    <span class="low-carbon-stat-value">1,234+</span>
+                                    <span class="low-carbon-stat-label">次成功交换</span>
+                                </div>
+                                <div class="low-carbon-stat">
+                                    <span class="low-carbon-stat-value">¥0</span>
+                                    <span class="low-carbon-stat-label">零成本学习</span>
+                                </div>
+                                <div class="low-carbon-stat">
+                                    <span class="low-carbon-stat-value">100%</span>
+                                    <span class="low-carbon-stat-label">资源共享</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Platform Video Section - 明确的分区 -->
+        <section class="section" style="background: var(--bg-surface);">
+            <div class="container">
+                <div class="grid-cols-2 items-center gap-xl">
+                    <div>
+                        <h2 class="mb-md" style="padding-top: var(--space-md);">平台理念</h2>
+                        <p class="mb-md" style="color: var(--text-secondary);">
+                            我们相信每个人都有独特的价值。Skill Bank 致力于打造一个去货币化的技能共享生态，
+                            让知识流动起来，让城市生活更具温度。
+                        </p>
+                        <ul class="flex flex-col gap-sm">
+                            <li class="flex items-center gap-sm">
+                                <span class="icon icon-md text-success">✓</span>
+                                <span><strong>真实认证</strong>：每一位交换者都经过实名审核</span>
+                            </li>
+                            <li class="flex items-center gap-sm">
+                                <span class="icon icon-md text-success">✓</span>
+                                <span><strong>智能匹配</strong>：基于地理位置和兴趣推荐</span>
+                            </li>
+                            <li class="flex items-center gap-sm">
+                                <span class="icon icon-md text-success">✓</span>
+                                <span><strong>双向评价</strong>：保障交换质量与体验</span>
+                            </li>
+                            <li class="flex items-center gap-sm">
+                                <span class="icon icon-md text-success">🌱</span>
+                                <span><strong>低碳共享</strong>：零成本学习，环保可持续</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="video-section">
+                        <div class="video-container">
+                            <video
+                                controls
+                                poster="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=350&fit=crop"
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--border-radius-lg);">
+                                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                                您的浏览器不支持视频播放
+                            </video>
+                        </div>
+                        <p class="mt-md text-center text-secondary" style="font-size: var(--font-size-sm);">
+                            🎬 Skill Bank — 连接每一种才华，让分享创造价值
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer - 统一的页脚组件 -->
+    <footer>
+        <!-- Footer content will be rendered by footer.js -->
+    </footer>
+
+    <script type="module">
+        import { SKILLS } from './js/mock-data.js';
+        import { checkAuth, showToast, DEFAULT_SKILL_IMAGE } from './js/utils.js';
+        import './js/main.js';
+
+        // 登录验证 - 未登录则跳转到登录页
+        if (!checkAuth()) {
+            showToast('请先登录', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1000);
+        }
+
+        // 从localStorage读取用户发布的技能，合并到SKILLS数组
+        function getAllSkills() {
+            try {
+                const savedSkills = JSON.parse(localStorage.getItem('sb_skills') || '[]');
+                return [...savedSkills, ...SKILLS];
+            } catch (error) {
+                return SKILLS;
+            }
+        }
+
+        // Render New Skills
+        const list = document.getElementById('newSkillsList');
+        if (list) {
+            getAllSkills().slice(0, 4).forEach(skill => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <a href="detail.html?id=${skill.id}" style="display: block;">
+                        <div style="position: relative;">
+                            <img src="${skill.image || DEFAULT_SKILL_IMAGE}" alt="${skill.title}" style="border-radius: var(--border-radius-md); margin-bottom: var(--space-md); height: 180px; width: 100%; object-fit: cover;" onerror="this.src='${DEFAULT_SKILL_IMAGE}'; this.style.objectFit='cover';">
+                            <span class="eco-badge" style="position: absolute; top: var(--space-sm); right: var(--space-sm);">🌱 低碳共享</span>
+                        </div>
+                        <h3 style="font-size: var(--font-size-lg); margin-bottom: var(--space-sm);">${skill.title}</h3>
+                        <div class="flex items-center gap-sm mb-md">
+                            <img src="${skill.authorAvatar || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+'}"
+                                 alt="${skill.author}"
+                                 style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;"
+                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+'">
+                            <span style="font-size: var(--font-size-sm); color: var(--text-secondary);">${skill.author}</span>
+                        </div>
+                        <div class="tag tag-${skill.category}" style="display:inline-block; margin-bottom:var(--space-sm)">${skill.exchange.split('/')[0]}</div>
+                    </a>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // Simple Slider Logic
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        if (slides.length > 0) {
+            setInterval(() => {
+                slides[slideIndex].classList.remove('active');
+                slideIndex = (slideIndex + 1) % slides.length;
+                slides[slideIndex].classList.add('active');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

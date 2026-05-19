@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - Skill Bank</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        .login-wrapper {
+            height: 100vh;
+            min-height: 100vh;
+            display: flex;
+            margin-top: 0;
+        }
+
+        /* 隐藏导航栏 */
+        .navbar {
+            display: none;
+        }
+
+        /* 左侧展示区 - 使用浅蓝色背景 */
+        .login-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-light) 0%, #F0F7FF 100%);
+            padding: var(--space-xxxl);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-left::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(74, 144, 226, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .platform-title {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: var(--space-sm);
+            position: relative;
+            z-index: 1;
+        }
+
+        .platform-subtitle {
+            font-size: var(--font-size-lg);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xxl);
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-cards {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xxl);
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card {
+            background: var(--bg-surface);
+            padding: var(--space-lg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            transition: all var(--transition-base);
+        }
+
+        .feature-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-2xl);
+            flex-shrink: 0;
+        }
+
+        .feature-icon.chart {
+            background: linear-gradient(135deg, var(--primary-color), var(--info-color));
+            color: white;
+        }
+
+        .feature-icon.target {
+            background: linear-gradient(135deg, var(--accent-color), #FF8C42);
+            color: white;
+        }
+
+        .feature-icon.insight {
+            background: linear-gradient(135deg, var(--success-color), #27AE60);
+            color: white;
+        }
+
+        .feature-content h3 {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: var(--space-xs);
+        }
+
+        .feature-content p {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: var(--line-height-relaxed);
+        }
+
+        .stats-row {
+            display: flex;
+            gap: var(--space-md);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--bg-surface);
+            padding: var(--space-lg);
+            border-radius: var(--border-radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-number {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: var(--space-xs);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+        }
+
+        /* 右侧登录区 */
+        .login-right {
+            flex: 1;
+            background: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xxl);
+        }
+
+        .login-form-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .welcome-title {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: var(--space-sm);
+        }
+
+        .welcome-subtitle {
+            font-size: var(--font-size-base);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xl);
+        }
+
+        .tab-container {
+            display: flex;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-xl);
+            background: var(--bg-sidebar);
+            padding: var(--space-xs);
+            border-radius: var(--border-radius-md);
+            position: relative;
+        }
+
+        .tab {
+            flex: 1;
+            padding: var(--space-md) var(--space-lg);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            background: transparent;
+            border: none;
+            outline: none;
+            border-radius: var(--border-radius-sm);
+            position: relative;
+            z-index: 1;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            background: var(--bg-surface);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: var(--space-lg);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: var(--space-md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: var(--font-size-lg);
+            z-index: 1;
+        }
+
+        .form-input-with-icon {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 2px solid #E2E8F0;
+            border-radius: var(--border-radius-md);
+            font-size: var(--font-size-base);
+            transition: all var(--transition-base);
+            background: var(--bg-surface);
+        }
+
+        .form-input-with-icon:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: var(--space-md);
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: var(--font-size-lg);
+            z-index: 1;
+            padding: var(--space-xs);
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .forgot-password {
+            font-size: var(--font-size-sm);
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .login-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 表单切换 - 使用fade动画，保持布局稳定 */
+        .form-wrapper {
+            position: relative;
+            min-height: 400px;
+        }
+
+        .auth-form {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity var(--transition-base), visibility var(--transition-base), transform var(--transition-base);
+            pointer-events: none;
+        }
+
+        .auth-form.active {
+            position: relative;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 968px) {
+            .login-wrapper {
+                flex-direction: column;
+            }
+
+            .login-left {
+                padding: var(--space-xl);
+            }
+
+            .stats-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="login-wrapper">
+            <!-- 左侧展示区 -->
+            <div class="login-left">
+                <h1 class="platform-title">Skill Bank</h1>
+                <p class="platform-subtitle">专业技能交换平台</p>
+
+                <div class="feature-cards">
+                    <div class="feature-card">
+                        <div class="feature-icon chart">📊</div>
+                        <div class="feature-content">
+                            <h3>数据驱动决策</h3>
+                            <p>实时监控技能交换动态，洞察市场趋势</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon target">🎯</div>
+                        <div class="feature-content">
+                            <h3>精准匹配推荐</h3>
+                            <p>AI智能分析，生成专业技能匹配报告</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon insight">💡</div>
+                        <div class="feature-content">
+                            <h3>行业洞察</h3>
+                            <p>深度挖掘技能交换行业数据价值</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">技能数据</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">成功交换</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">99%</div>
+                        <div class="stat-label">满意度</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧登录区 -->
+            <div class="login-right">
+                <div class="login-form-container">
+                    <h2 class="welcome-title" id="welcomeTitle">欢迎回来</h2>
+                    <p class="welcome-subtitle" id="welcomeSubtitle">请登录您的账号</p>
+
+                    <div class="tab-container">
+                        <button class="tab active" id="loginTab">登录</button>
+                        <button class="tab" id="registerTab">注册</button>
+                    </div>
+
+                    <div class="form-wrapper">
+                        <!-- 登录表单 -->
+                        <form id="loginForm" class="auth-form active">
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="email" class="form-input-with-icon" required placeholder="邮箱" id="loginEmail" value="admin@skillbank.com">
+                        </div>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" class="form-input-with-icon" required placeholder="密码" id="loginPassword">
+                            <button type="button" class="password-toggle" id="toggleLoginPassword">👁️</button>
+                        </div>
+
+                        <div class="form-options">
+                            <div></div>
+                            <a href="#" class="forgot-password" id="forgotPasswordLink">忘记密码?</a>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="loginBtn">立即登录</button>
+                </form>
+
+                    <!-- 注册表单 -->
+                    <form id="registerForm" class="auth-form">
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" class="form-input-with-icon" required placeholder="用户名" id="registerUsername" minlength="2">
+                        </div>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="email" class="form-input-with-icon" required placeholder="邮箱" id="registerEmail">
+                        </div>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" class="form-input-with-icon" required placeholder="密码（至少6位）" id="registerPassword" minlength="6">
+                            <button type="button" class="password-toggle" id="toggleRegisterPassword">👁️</button>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="registerBtn">立即注册</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { login, showToast, validateForm, validateEmail } from './js/utils.js';
+        import './js/main.js';
+
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', () => {
+            // 获取所有元素
+            const welcomeTitle = document.getElementById('welcomeTitle');
+            const welcomeSubtitle = document.getElementById('welcomeSubtitle');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+
+            // 检查元素是否存在
+            if (!welcomeTitle || !welcomeSubtitle || !loginTab || !registerTab || !loginForm || !registerForm) {
+                console.error('Required elements not found');
+                return;
+            }
+
+            // Tab 切换函数 - 使用箭头函数确保作用域正确
+            const switchToLogin = () => {
+                if (!loginTab || !registerTab || !loginForm || !registerForm) return;
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                if (welcomeTitle && welcomeTitle.textContent !== undefined) {
+                    welcomeTitle.textContent = '欢迎回来';
+                }
+                if (welcomeSubtitle && welcomeSubtitle.textContent !== undefined) {
+                    welcomeSubtitle.textContent = '请登录您的账号';
+                }
+            };
+
+            const switchToRegister = () => {
+                if (!loginTab || !registerTab || !loginForm || !registerForm) return;
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.classList.add('active');
+                loginForm.classList.remove('active');
+                if (welcomeTitle && welcomeTitle.textContent !== undefined) {
+                    welcomeTitle.textContent = '加入我们';
+                }
+                if (welcomeSubtitle && welcomeSubtitle.textContent !== undefined) {
+                    welcomeSubtitle.textContent = '开始您的技能交换之旅';
+                }
+            };
+
+            // 绑定事件
+            loginTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchToLogin();
+            });
+            registerTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchToRegister();
+            });
+
+            // 根据URL hash自动切换tab
+            if (window.location.hash === '#register') {
+                switchToRegister();
+            } else {
+                switchToLogin();
+            }
+
+            // 监听hash变化
+            window.addEventListener('hashchange', () => {
+                if (window.location.hash === '#register') {
+                    switchToRegister();
+                } else {
+                    switchToLogin();
+                }
+            }, false);
+
+            // 登录表单
+            const loginFormEl = document.getElementById('loginForm');
+            const loginEmailInput = document.getElementById('loginEmail');
+            const loginPasswordInput = document.getElementById('loginPassword');
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            const loginBtn = document.getElementById('loginBtn');
+            const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+
+            // 忘记密码点击事件
+            if (forgotPasswordLink) {
+                forgotPasswordLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showToast('请联系管理员重置密码：admin@skillbank.com', 'info');
+                });
+            }
+
+            // 登录密码显示/隐藏切换
+            if (toggleLoginPassword) {
+                toggleLoginPassword.addEventListener('click', () => {
+                    const type = loginPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    loginPasswordInput.setAttribute('type', type);
+                    toggleLoginPassword.textContent = type === 'password' ? '👁️' : '🙈';
+                });
+            }
+
+            if (loginFormEl) {
+                loginFormEl.addEventListener('submit', (e) => {
+                    e.preventDefault();
+
+                    if (!validateForm(loginFormEl)) {
+                        showToast('请填写所有必填项', 'error');
+                        return;
+                    }
+
+                    if (!validateEmail(loginEmailInput.value)) {
+                showToast('请输入有效的邮箱地址', 'error');
+                        loginEmailInput.classList.add('error');
+                return;
+            }
+
+            // Show loading state
+                    loginBtn.classList.add('loading');
+                    loginBtn.disabled = true;
+                    loginBtn.textContent = '登录中...';
+
+            // Mock login
+            setTimeout(() => {
+                        const username = loginEmailInput.value.split('@')[0];
+                        login(username, loginEmailInput.value);
+                showToast('登录成功！正在跳转...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }, 800);
+                });
+            }
+
+            // 注册表单
+            const registerFormEl = document.getElementById('registerForm');
+            const registerUsernameInput = document.getElementById('registerUsername');
+            const registerEmailInput = document.getElementById('registerEmail');
+            const registerPasswordInput = document.getElementById('registerPassword');
+            const toggleRegisterPassword = document.getElementById('toggleRegisterPassword');
+            const registerBtn = document.getElementById('registerBtn');
+
+            // 注册密码显示/隐藏切换
+            if (toggleRegisterPassword) {
+                toggleRegisterPassword.addEventListener('click', () => {
+                    const type = registerPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    registerPasswordInput.setAttribute('type', type);
+                    toggleRegisterPassword.textContent = type === 'password' ? '👁️' : '🙈';
+                });
+            }
+
+            if (registerFormEl) {
+                registerFormEl.addEventListener('submit', (e) => {
+                    e.preventDefault();
+
+                    if (!validateForm(registerFormEl)) {
+                        showToast('请填写所有必填项', 'error');
+                        return;
+                    }
+
+                    if (registerUsernameInput.value.length < 2) {
+                        showToast('用户名至少需要2个字符', 'error');
+                        registerUsernameInput.classList.add('error');
+                        return;
+                    }
+
+                    if (!validateEmail(registerEmailInput.value)) {
+                        showToast('请输入有效的邮箱地址', 'error');
+                        registerEmailInput.classList.add('error');
+                        return;
+                    }
+
+                    if (registerPasswordInput.value.length < 6) {
+                        showToast('密码至少需要6个字符', 'error');
+                        registerPasswordInput.classList.add('error');
+                        return;
+                    }
+
+                    // Show loading state
+                    registerBtn.classList.add('loading');
+                    registerBtn.disabled = true;
+                    registerBtn.textContent = '注册中...';
+
+                    // Mock register
+                    setTimeout(() => {
+                        login(registerUsernameInput.value, registerEmailInput.value);
+                        showToast('注册成功！正在跳转...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 1000);
+                    }, 800);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

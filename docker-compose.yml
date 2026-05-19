@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    image: skill-bank:latest
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+    # 移除 volumes 挂载，使用镜像中的文件（避免权限和路径问题）
+    # volumes:
+    #   - ./frontend-admin/src:/usr/share/nginx/html

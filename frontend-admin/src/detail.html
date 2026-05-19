@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技能详情 - Skill Bank</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .detail-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-sidebar) 100%);
+        }
+
+        .detail-image[src=""],
+        .detail-image:not([src]) {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-sidebar) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-image[src=""]::after,
+        .detail-image:not([src])::after {
+            content: '📷';
+            font-size: var(--font-size-4xl);
+            opacity: 0.3;
+        }
+
+        .video-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 300px;
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .sidebar-card {
+            position: sticky;
+            top: calc(var(--header-height) + var(--space-md));
+        }
+
+        /* 评价系统样式 */
+        .ratings-header {
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-lg);
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .ratings-summary {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xl);
+        }
+
+        .rating-score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .rating-value {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 2px;
+        }
+
+        .rating-stars .star {
+            font-size: var(--font-size-xl);
+        }
+
+        .rating-count {
+            color: var(--text-secondary);
+            font-size: var(--font-size-base);
+        }
+
+        .ratings-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .rating-item {
+            padding: var(--space-lg);
+            background: var(--bg-sidebar);
+            border-radius: var(--border-radius-md);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .rating-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-md);
+        }
+
+        .rating-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .rating-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .rating-username {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .rating-date {
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+        }
+
+        .rating-stars-small {
+            display: flex;
+            gap: 2px;
+        }
+
+        .rating-stars-small .star {
+            font-size: var(--font-size-base);
+        }
+
+        .rating-comment {
+            color: var(--text-secondary);
+            line-height: var(--line-height-relaxed);
+            margin-bottom: var(--space-sm);
+        }
+
+        .rating-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--success-light);
+            color: var(--success-color);
+            border-radius: 12px;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+        }
+
+        .no-ratings {
+            text-align: center;
+            padding: var(--space-xxl);
+            color: var(--text-secondary);
+        }
+
+        .rating-form-title {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            margin-bottom: var(--space-lg);
+        }
+
+        .rating-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .rating-input {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: center;
+        }
+
+        .rating-input input[type="radio"] {
+            display: none;
+        }
+
+        .star-label {
+            font-size: var(--font-size-2xl);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            opacity: 0.3;
+        }
+
+        .star-label:hover {
+            opacity: 0.7;
+            transform: scale(1.2);
+        }
+
+        .rating-input input[type="radio"]:checked ~ .star-label,
+        .rating-input input[type="radio"]:checked + .star-label {
+            opacity: 1;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            cursor: pointer;
+        }
+
+        .rating-login-prompt {
+            text-align: center;
+            padding: var(--space-xl);
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .ratings-summary {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container nav-content">
+                <a href="index.html" class="logo"><span style="color:var(--accent-color)">⚡</span> Skill Bank</a>
+                <ul class="nav-main-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="skills.html">技能广场</a></li>
+                    <li><a href="stories.html">达人故事</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+                <ul class="nav-actions">
+                    <li><a href="publish.html" class="btn btn-primary btn-sm" style="color:white; padding: 6px 16px;">发布技能</a></li>
+                    <li><a href="login.html">登录</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container section" style="margin-top: var(--header-height);" id="detailContainer">
+            <!-- Content -->
+        </div>
+    </main>
+
+    <footer>
+        <!-- Footer content will be rendered by footer.js -->
+    </footer>
+
+    <script type="module">
+        import { SKILLS } from './js/mock-data.js';
+        import { showToast, checkAuth, DEFAULT_SKILL_IMAGE } from './js/utils.js';
+        import { renderRatings, initRatingForm, calculateAverageRating, getSkillRatings } from './js/rating.js';
+        import './js/main.js';
+
+        // 登录验证 - 未登录则跳转到登录页
+        if (!checkAuth()) {
+            showToast('请先登录', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1000);
+        }
+
+        // 从localStorage读取用户发布的技能，合并到SKILLS数组
+        function getAllSkills() {
+            try {
+                const savedSkills = JSON.parse(localStorage.getItem('sb_skills') || '[]');
+                return [...savedSkills, ...SKILLS];
+            } catch (error) {
+                return SKILLS;
+            }
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const id = parseInt(params.get('id') || 1);
+        const allSkills = getAllSkills();
+        const skill = allSkills.find(s => s.id === id) || allSkills[0];
+
+        if (!skill) {
+            window.location.href = 'skills.html';
+        }
+
+        function getCategoryName(category) {
+            const map = {
+                'design': '设计创作',
+                'tech': '编程技术',
+                'life': '生活方式',
+                'office': '职场技能'
+            };
+            return map[category] || category;
+        }
+
+        if (skill) {
+            const container = document.getElementById('detailContainer');
+            container.innerHTML = `
+            <div class="flex gap-lg" style="flex-wrap: wrap;">
+                <div style="flex: 2; min-width: 300px;">
+                    <img src="${skill.image || DEFAULT_SKILL_IMAGE}"
+                         alt="${skill.title}"
+                         class="detail-image"
+                         onerror="this.src='${DEFAULT_SKILL_IMAGE}'; this.style.objectFit='cover';">
+                    <div class="card">
+                        <h1 class="mb-md">${skill.title}</h1>
+                        <p class="mb-lg" style="font-size: var(--font-size-lg); color: var(--text-secondary); line-height: var(--line-height-relaxed);">
+                            ${skill.desc}
+                        </p>
+
+                        <h3 class="mb-md">技能演示</h3>
+                        <div class="video-placeholder" id="videoPlaceholder" style="cursor: pointer; transition: transform var(--transition-base);" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                            <span>📹 视频演示（点击播放）</span>
+                        </div>
+
+                        <h3 class="mb-md">技能详情</h3>
+                        <p style="color: var(--text-secondary); line-height: var(--line-height-relaxed);">
+                            这是一个非常实用的技能课程。交换者将通过线上视频会议或线下咖啡馆见面的形式进行教学。
+                            通常需要 3-4 个课时即可掌握基础。我们会根据你的学习进度调整教学节奏，确保你能真正掌握这项技能。
+                        </p>
+
+                        <div class="mt-md" style="padding: var(--space-md); background: var(--bg-sidebar); border-radius: var(--border-radius-md);">
+                            <h4 class="mb-sm">教学方式</h4>
+                            <ul style="list-style: none; padding: 0; color: var(--text-secondary);">
+                                <li class="mb-xs">📹 线上视频教学（支持录屏回放）</li>
+                                <li class="mb-xs">☕ 线下面对面交流（可选）</li>
+                                <li>📚 提供学习资料和练习素材</li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-md" style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+                            <span class="tag tag-${skill.category}">${getCategoryName(skill.category)}</span>
+                            <span style="padding: 4px 12px; border-radius: 20px; font-size: 12px; background: var(--bg-sidebar); color: var(--text-secondary);">📍 ${skill.location}</span>
+                        </div>
+
+                        <div class="mt-lg" style="padding: var(--space-md); background: var(--bg-sidebar); border-radius: var(--border-radius-md);">
+                            <h4 class="mb-sm">学习收获</h4>
+                            <ul style="list-style: disc; padding-left: var(--space-lg); color: var(--text-secondary);">
+                                <li>掌握核心技能要点</li>
+                                <li>获得实战项目经验</li>
+                                <li>建立学习社群连接</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="flex: 1; min-width: 280px;">
+                    <div class="card sidebar-card">
+                        <div class="flex items-center gap-md mb-lg">
+                            <img src="${skill.authorAvatar || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+'}"
+                                 alt="${skill.author}"
+                                 style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover;"
+                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+'">
+                            <div>
+                                <div style="font-weight: 700; font-size: var(--font-size-lg);">${skill.author}</div>
+                                <div style="color: var(--text-secondary); font-size: var(--font-size-sm);">📍 ${skill.location}</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-lg" style="padding-bottom: var(--space-md); border-bottom: 1px solid rgba(0,0,0,0.08);">
+                            <label class="form-label text-secondary" style="margin-bottom: var(--space-xs);">交换需求</label>
+                            <div style="font-size: var(--font-size-base); font-weight: 500; color: var(--accent-color);">
+                                ${skill.exchange}
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" style="width: 100%;" onclick="handleExchange()">
+                            申请交换
+                        </button>
+
+                        <div class="mt-lg" style="padding-top: var(--space-md); border-top: 1px solid rgba(0,0,0,0.08);">
+                            <div style="font-size: var(--font-size-sm); color: var(--text-secondary);">
+                                <div class="flex justify-between mb-xs">
+                                    <span>平均评分</span>
+                                    <strong id="avgRating" style="color: var(--success-color);">-</strong>
+                                </div>
+                                <div class="flex justify-between mb-xs">
+                                    <span>已完成交换</span>
+                                    <strong id="exchangeCount">0次</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>响应时间</span>
+                                    <strong>24小时内</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评价系统 -->
+            <div class="card mt-lg" style="margin-top: var(--space-xxl);">
+                <h2 class="mb-lg">用户评价</h2>
+                <div class="ratings-container"></div>
+            </div>
+
+            <!-- 评价表单 -->
+            <div class="card mt-lg">
+                <div class="rating-form-container"></div>
+            </div>
+        `;
+
+        window.handleExchange = () => {
+            showToast('交换申请已提交，等待对方确认', 'success');
+        };
+
+        window.handleContact = () => {
+            showToast('私信功能开发中，请通过联系方式沟通', 'info');
+        };
+
+            // 视频占位符点击事件
+            const videoPlaceholder = document.getElementById('videoPlaceholder');
+            if (videoPlaceholder) {
+                videoPlaceholder.addEventListener('click', () => {
+                    showToast('视频播放功能开发中...', 'info');
+                });
+            }
+
+            // 初始化评价系统
+            const ratingsContainer = document.querySelector('.ratings-container');
+            const ratingFormContainer = document.querySelector('.rating-form-container');
+
+            if (ratingsContainer) {
+                renderRatings(skill.id, ratingsContainer);
+            }
+
+            if (ratingFormContainer) {
+                initRatingForm(skill.id, ratingFormContainer);
+            }
+
+            // 更新统计信息
+            const avgRatingEl = document.getElementById('avgRating');
+            const exchangeCountEl = document.getElementById('exchangeCount');
+            if (avgRatingEl) {
+                const avgRating = calculateAverageRating(skill.id);
+                avgRatingEl.textContent = avgRating > 0 ? `${avgRating}分` : '-';
+            }
+            if (exchangeCountEl) {
+                const ratings = getSkillRatings(skill.id);
+                const completedCount = ratings.filter(r => r.exchangeCompleted).length;
+                exchangeCountEl.textContent = `${completedCount}次`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - Skill Bank</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        /* About Page Styles */
+        .about-hero {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+            color: var(--text-inverse);
+            padding: var(--space-xxxl) 0;
+            margin-top: var(--header-height);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .about-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            margin-bottom: var(--space-lg);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .badge-icon {
+            font-size: var(--font-size-lg);
+        }
+
+        .about-title {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            color: var(--text-inverse);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .about-subtitle {
+            font-size: var(--font-size-xl);
+            color: rgba(255, 255, 255, 0.95);
+            line-height: var(--line-height-relaxed);
+            margin-bottom: var(--space-xxl);
+        }
+
+        .about-hero-stats {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xxl);
+            padding: var(--space-xl) 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--text-inverse);
+            margin-bottom: var(--space-xs);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .about-hero-features {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all var(--transition-base);
+        }
+
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--success-color);
+            color: var(--text-inverse);
+            border-radius: 50%;
+            font-size: var(--font-size-sm);
+            font-weight: 700;
+        }
+
+        .about-hero-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .circle-1 {
+            width: 200px;
+            height: 200px;
+            top: -100px;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .circle-2 {
+            width: 150px;
+            height: 150px;
+            bottom: -75px;
+            left: 15%;
+            animation-delay: 2s;
+        }
+
+        .circle-3 {
+            width: 100px;
+            height: 100px;
+            top: 50%;
+            right: 5%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.1);
+            }
+        }
+
+        .about-card {
+            background: var(--bg-surface);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-card);
+            margin-bottom: var(--space-lg);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-base);
+        }
+
+        .about-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .about-card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .about-icon {
+            font-size: var(--font-size-3xl);
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light);
+            border-radius: var(--border-radius-md);
+        }
+
+        .about-card-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .about-card-content {
+            color: var(--text-secondary);
+        }
+
+        /* Vision List */
+        .vision-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .vision-list li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-sm);
+            background: var(--bg-sidebar);
+            border-radius: var(--border-radius-md);
+            transition: all var(--transition-base);
+        }
+
+        .vision-list li:hover {
+            background: var(--bg-hover);
+            transform: translateX(8px);
+        }
+
+        .vision-icon {
+            font-size: var(--font-size-xl);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-light);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Guide List */
+        .guide-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            counter-reset: guide-counter;
+        }
+
+        .guide-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-sm);
+            background: var(--bg-sidebar);
+            border-radius: var(--border-radius-md);
+            position: relative;
+            transition: all var(--transition-base);
+        }
+
+        .guide-list li:hover {
+            background: var(--bg-hover);
+            transform: translateX(8px);
+        }
+
+        .guide-number {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-color);
+            color: var(--text-inverse);
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: var(--font-size-base);
+            flex-shrink: 0;
+        }
+
+        /* Contact List */
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-sidebar);
+            border-radius: var(--border-radius-md);
+            transition: all var(--transition-base);
+        }
+
+        .contact-item:hover {
+            background: var(--bg-hover);
+            transform: translateX(8px);
+        }
+
+        .contact-item-icon {
+            font-size: var(--font-size-2xl);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light);
+            border-radius: var(--border-radius-md);
+            flex-shrink: 0;
+        }
+
+        .contact-item-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .contact-item-value {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* 低碳共享理念卡片美化 */
+        .eco-card {
+            background: linear-gradient(135deg, var(--success-light) 0%, rgba(46, 204, 113, 0.05) 50%, var(--bg-surface) 100%);
+            border: 2px solid var(--success-color);
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-smooth);
+        }
+
+        .eco-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--success-light) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float-eco 8s ease-in-out infinite;
+        }
+
+        .eco-card::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float-eco 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float-eco {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.1);
+            }
+        }
+
+        .eco-card:hover {
+            box-shadow: 0 12px 40px rgba(46, 204, 113, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .eco-icon {
+            background: linear-gradient(135deg, var(--success-color) 0%, #27AE60 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+            animation: pulse-icon 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-icon {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+            }
+
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+            }
+        }
+
+        .eco-description {
+            margin-bottom: var(--space-xl);
+            line-height: var(--line-height-relaxed);
+            color: var(--text-secondary);
+            font-size: var(--font-size-lg);
+            position: relative;
+            z-index: 1;
+            padding-left: var(--space-lg);
+            border-left: 3px solid var(--success-color);
+        }
+
+        .eco-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+            position: relative;
+            z-index: 1;
+        }
+
+        .eco-stat-item {
+            background: var(--bg-surface);
+            padding: var(--space-xl);
+            border-radius: var(--border-radius-lg);
+            text-align: center;
+            border: 2px solid var(--success-light);
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .eco-stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--success-light), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .eco-stat-item:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: var(--success-color);
+            box-shadow: 0 8px 24px rgba(46, 204, 113, 0.2);
+        }
+
+        .eco-stat-item:hover::before {
+            left: 100%;
+        }
+
+        .eco-stat-icon {
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--space-sm);
+            display: block;
+            animation: bounce-icon 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce-icon {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .eco-stat-value {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+            background: linear-gradient(135deg, var(--success-color) 0%, var(--primary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .eco-stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .eco-stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-md);
+            }
+
+            .eco-stat-item {
+                padding: var(--space-lg);
+            }
+
+            .eco-stat-value {
+                font-size: var(--font-size-2xl);
+            }
+
+            .eco-description {
+                padding-left: var(--space-md);
+                font-size: var(--font-size-base);
+            }
+        }
+
+        /* Feedback Form */
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .form-label-icon {
+            margin-right: var(--space-xs);
+            font-size: var(--font-size-lg);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .about-title {
+                font-size: var(--font-size-3xl);
+            }
+
+            .about-subtitle {
+                font-size: var(--font-size-lg);
+            }
+
+            .about-card {
+                padding: var(--space-lg);
+            }
+
+            .about-hero-stats {
+                flex-direction: column;
+                gap: var(--space-md);
+            }
+
+            .stat-divider {
+                width: 60%;
+                height: 1px;
+            }
+
+            .about-hero-features {
+                flex-direction: column;
+                gap: var(--space-md);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container nav-content">
+                <a href="index.html" class="logo"><span style="color:var(--accent-color)">⚡</span> Skill Bank</a>
+                <ul class="nav-main-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="skills.html">技能广场</a></li>
+                    <li><a href="stories.html">达人故事</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+                <ul class="nav-actions">
+                    <li><a href="publish.html" class="btn btn-primary btn-sm"
+                            style="color:white; padding: 6px 16px;">发布技能</a></li>
+                    <li><a href="login.html">登录</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="about-hero">
+            <div class="container">
+                <div class="about-hero-content">
+                    <div class="about-hero-badge">
+                        <span class="badge-icon">🌟</span>
+                        <span>技能交换平台</span>
+                    </div>
+                    <h1 class="about-title">关于 Skill Bank</h1>
+                    <p class="about-subtitle">连接城市中的每一种才华，让分享创造价值</p>
+                    <div class="about-hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">10,000+</div>
+                            <div class="stat-label">注册用户</div>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">成功交换</div>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <div class="stat-number">99%</div>
+                            <div class="stat-label">满意度</div>
+                        </div>
+                    </div>
+                    <div class="about-hero-features">
+                        <div class="feature-item">
+                            <span class="feature-icon">✓</span>
+                            <span>真实认证</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">✓</span>
+                            <span>智能匹配</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">✓</span>
+                            <span>双向评价</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-hero-decoration">
+                <div class="decoration-circle circle-1"></div>
+                <div class="decoration-circle circle-2"></div>
+                <div class="decoration-circle circle-3"></div>
+            </div>
+        </section>
+
+        <div class="container section">
+            <div class="grid-cols-2 gap-xl" style="padding-top: var(--space-md);">
+                <!-- Left Column - 明确的分区 -->
+                <div>
+                    <!-- 平台介绍 -->
+                    <div class="about-card">
+                        <div class="about-card-header">
+                            <span class="about-icon">💡</span>
+                            <h2 class="about-card-title">我们的故事</h2>
+                        </div>
+                        <div class="about-card-content">
+                            <p class="mb-md"
+                                style="line-height: var(--line-height-relaxed); color: var(--text-secondary);">
+                                Skill Bank 诞生于 2026 年，是一个致力于解决城市技能资源错配的公益性平台。我们相信，每个人都有想学的技能，也有能教的技能。
+                            </p>
+                            <p style="line-height: var(--line-height-relaxed); color: var(--text-secondary);">
+                                通过"以技换技"，我们打破了金钱的壁垒，让知识回归纯粹的分享，让城市里的人们因为共同的兴趣连接在一起。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 平台愿景 -->
+                    <div class="about-card">
+                        <div class="about-card-header">
+                            <span class="about-icon">🎯</span>
+                            <h2 class="about-card-title">平台愿景</h2>
+                        </div>
+                        <div class="about-card-content">
+                            <ul class="vision-list">
+                                <li>
+                                    <span class="vision-icon">📚</span>
+                                    <span>构建最大的去中心化技能知识库</span>
+                                </li>
+                                <li>
+                                    <span class="vision-icon">💰</span>
+                                    <span>降低终身学习的门槛与成本</span>
+                                </li>
+                                <li>
+                                    <span class="vision-icon">🌱</span>
+                                    <span>响应"低碳共享"理念，环保可持续</span>
+                                </li>
+                                <li>
+                                    <span class="vision-icon">🤝</span>
+                                    <span>重塑城市社区的信任与连接</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- 低碳共享理念 -->
+                    <div class="about-card eco-card">
+                        <div class="about-card-header">
+                            <span class="about-icon eco-icon">🌱</span>
+                            <h2 class="about-card-title">低碳共享理念</h2>
+                        </div>
+                        <div class="about-card-content">
+                            <p class="eco-description">
+                                Skill Bank 积极响应"低碳共享"的现代生活理念。通过技能交换，我们不仅降低了学习成本，
+                                更减少了资源浪费，让知识在流动中创造价值，让城市在共享中更加绿色。
+                            </p>
+                            <div class="eco-stats-grid">
+                                <div class="eco-stat-item">
+                                    <div class="eco-stat-icon">💰</div>
+                                    <div class="eco-stat-value">¥0</div>
+                                    <div class="eco-stat-label">零成本学习</div>
+                                </div>
+                                <div class="eco-stat-item">
+                                    <div class="eco-stat-icon">🔄</div>
+                                    <div class="eco-stat-value">100%</div>
+                                    <div class="eco-stat-label">资源共享</div>
+                                </div>
+                                <div class="eco-stat-item">
+                                    <div class="eco-stat-icon">🌍</div>
+                                    <div class="eco-stat-value">可持续</div>
+                                    <div class="eco-stat-label">环保理念</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 使用指南 -->
+                    <div class="about-card">
+                        <div class="about-card-header">
+                            <span class="about-icon">📖</span>
+                            <h2 class="about-card-title">使用指南</h2>
+                        </div>
+                        <div class="about-card-content">
+                            <ol class="guide-list">
+                                <li>
+                                    <span class="guide-number">1</span>
+                                    <span>注册账号并完善个人技能档案</span>
+                                </li>
+                                <li>
+                                    <span class="guide-number">2</span>
+                                    <span>浏览广场，找到感兴趣的交换对象</span>
+                                </li>
+                                <li>
+                                    <span class="guide-number">3</span>
+                                    <span>发起申请，商定交换方式（线上/线下）</span>
+                                </li>
+                                <li>
+                                    <span class="guide-number">4</span>
+                                    <span>完成交换后，互评反馈</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+
+
+
+                    <!-- 联系我们 -->
+                    <div class="about-card contact-card">
+                        <div class="about-card-header">
+                            <span class="about-icon">📞</span>
+                            <h2 class="about-card-title">联系我们</h2>
+                        </div>
+                        <div class="about-card-content">
+                            <div class="contact-list">
+                                <div class="contact-item">
+                                    <span class="contact-item-icon">📧</span>
+                                    <div>
+                                        <div class="contact-item-label">邮箱</div>
+                                        <div class="contact-item-value">contact@skillbank.com</div>
+                                    </div>
+                                </div>
+                                <div class="contact-item">
+                                    <span class="contact-item-icon">📱</span>
+                                    <div>
+                                        <div class="contact-item-label">电话</div>
+                                        <div class="contact-item-value">400-888-8888</div>
+                                    </div>
+                                </div>
+                                <div class="contact-item">
+                                    <span class="contact-item-icon">📍</span>
+                                    <div>
+                                        <div class="contact-item-label">地址</div>
+                                        <div class="contact-item-value">北京市朝阳区科技园区</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - 意见反馈表单 -->
+                <div class="about-card feedback-card" id="feedback">
+                    <div class="about-card-header">
+                        <span class="about-icon">💬</span>
+                        <h2 class="about-card-title">意见反馈</h2>
+                    </div>
+                    <div class="about-card-content">
+                        <form onsubmit="handleFeedback(event)" class="feedback-form">
+                            <div class="form-group">
+                                <label class="form-label required">
+                                    <span class="form-label-icon">👤</span>
+                                    您的称呼
+                                </label>
+                                <input type="text" class="form-input" required id="feedbackName" placeholder="请输入您的姓名">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">
+                                    <span class="form-label-icon">🏷️</span>
+                                    反馈类型
+                                </label>
+                                <select class="form-select" required id="feedbackType">
+                                    <option value="">请选择反馈类型</option>
+                                    <option value="suggestion">功能建议</option>
+                                    <option value="bug">Bug 汇报</option>
+                                    <option value="complaint">投诉举报</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">
+                                    <span class="form-label-icon">📝</span>
+                                    详细描述
+                                </label>
+                                <textarea class="form-textarea" required id="feedbackContent"
+                                    placeholder="请详细描述您的反馈，我们会认真对待每一条建议..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                                <span>提交反馈</span>
+                                <span style="margin-left: var(--space-xs);">✉️</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <!-- Footer content will be rendered by footer.js -->
+    </footer>
+
+    <script type="module">
+        import { showToast } from './js/utils.js';
+        import './js/main.js';
+
+        window.handleFeedback = (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const name = document.getElementById('feedbackName').value;
+            const type = document.getElementById('feedbackType').value;
+            const content = document.getElementById('feedbackContent').value;
+
+            if (!name || !type || !content) {
+                showToast('请填写所有必填项', 'error');
+                return;
+            }
+
+            showToast('反馈已提交，感谢您的建议！', 'success');
+            form.reset();
+        };
+    </script>
+</body>
+
+</html>

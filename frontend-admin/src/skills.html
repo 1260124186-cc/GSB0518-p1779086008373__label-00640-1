@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技能广场 - Skill Bank</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        /* Section Header */
+        .section-header {
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: var(--space-sm);
+        }
+
+        .section-subtitle {
+            font-size: var(--font-size-base);
+            color: var(--text-secondary);
+        }
+
+        /* Filter Bar - 明确的分区 */
+        .filter-bar {
+            background: var(--bg-surface);
+            padding: var(--space-lg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-card);
+            margin-bottom: var(--space-lg);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            flex-wrap: nowrap;
+        }
+
+        .filter-search {
+            width: 280px;
+            max-width: 280px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .filter-icon {
+            position: absolute;
+            left: var(--space-md);
+            font-size: var(--font-size-lg);
+            color: var(--text-secondary);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .filter-search .form-input {
+            padding-left: 40px;
+            width: 100%;
+        }
+
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            flex-wrap: nowrap;
+            flex: 1;
+            min-width: 0;
+            justify-content: flex-end;
+        }
+
+        .filter-controls .custom-select-wrapper {
+            width: 150px;
+            min-width: 150px;
+            flex-shrink: 0;
+        }
+
+        .filter-controls .btn {
+            flex-shrink: 0;
+            white-space: nowrap;
+            padding: 12px 24px;
+        }
+
+        @media (max-width: 968px) {
+            .filter-row {
+                flex-wrap: wrap;
+            }
+
+            .filter-search {
+                min-width: 100%;
+            }
+
+            .filter-controls {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .filter-controls .custom-select-wrapper {
+                flex: 1;
+                min-width: 140px;
+            }
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .user-cell img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* 表格优化 - 防止按钮折行 */
+        .skill-table {
+            table-layout: auto;
+        }
+
+        .skill-table th:last-child,
+        .skill-table td:last-child {
+            width: 100px;
+            min-width: 100px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .skill-table td:last-child .btn {
+            white-space: nowrap;
+            min-width: 70px;
+            display: inline-flex;
+            justify-content: center;
+        }
+
+        /* 优化表格列宽分配 */
+        .skill-table th:nth-child(1),
+        .skill-table td:nth-child(1) {
+            min-width: 200px;
+            max-width: 300px;
+        }
+
+        .skill-table th:nth-child(2),
+        .skill-table td:nth-child(2) {
+            min-width: 120px;
+        }
+
+        .skill-table th:nth-child(3),
+        .skill-table td:nth-child(3) {
+            min-width: 100px;
+        }
+
+        .skill-table th:nth-child(4),
+        .skill-table td:nth-child(4) {
+            min-width: 150px;
+        }
+
+        .skill-table th:nth-child(5),
+        .skill-table td:nth-child(5) {
+            min-width: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .skill-table th:last-child,
+            .skill-table td:last-child {
+                width: 80px;
+                min-width: 80px;
+            }
+
+            .skill-table td:last-child .btn {
+                padding: 8px 12px;
+                font-size: var(--font-size-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container nav-content">
+                <a href="index.html" class="logo"><span style="color:var(--accent-color)">⚡</span> Skill Bank</a>
+                <ul class="nav-main-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="skills.html">技能广场</a></li>
+                    <li><a href="stories.html">达人故事</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+                <ul class="nav-actions">
+                    <li><a href="publish.html" class="btn btn-primary btn-sm" style="color:white; padding: 6px 16px;">发布技能</a></li>
+                    <li><a href="login.html">登录</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container section" style="margin-top: calc(var(--header-height) + var(--space-md));">
+            <div class="section-header mb-lg">
+                <h1 class="section-title mt-lg">探索技能</h1>
+                <p class="section-subtitle">发现你需要的技能，找到合适的交换伙伴</p>
+            </div>
+
+            <!-- Filter Section - 明确的分区 -->
+            <div class="filter-bar">
+                <div class="filter-row">
+                    <div class="filter-search">
+                        <span class="filter-icon">🔍</span>
+                        <input type="text" id="searchInput" class="form-input" placeholder="搜索技能名称...">
+                    </div>
+                    <div class="filter-controls">
+                        <select id="categorySelect" class="form-select">
+                            <option value="">所有分类</option>
+                            <option value="design">设计创作</option>
+                            <option value="tech">编程技术</option>
+                            <option value="life">生活方式</option>
+                            <option value="office">职场技能</option>
+                        </select>
+                        <select id="citySelect" class="form-select">
+                            <option value="">所有城市</option>
+                            <option value="北京">北京</option>
+                            <option value="上海">上海</option>
+                            <option value="深圳">深圳</option>
+                            <option value="杭州">杭州</option>
+                            <option value="广州">广州</option>
+                            <option value="成都">成都</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="filterSkills()">筛选</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Container - 明确的分区 -->
+            <div class="table-container">
+                <table class="skill-table">
+                    <thead>
+                        <tr>
+                            <th>技能名称</th>
+                            <th>交换者</th>
+                            <th>分类</th>
+                            <th>交换需求</th>
+                            <th>城市</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="skillsBody">
+                        <!-- JS Populated -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noResults" class="text-center mt-lg" style="display: none; color: var(--text-secondary); padding: var(--space-xxl);">
+                <p style="font-size: var(--font-size-lg);">没有找到匹配的技能</p>
+                <p class="mt-sm">试着换个关键词？</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <!-- Footer content will be rendered by footer.js -->
+    </footer>
+
+    <script type="module">
+        import { SKILLS } from './js/mock-data.js';
+        import { checkAuth, showToast } from './js/utils.js';
+        import './js/main.js';
+
+        // 登录验证 - 未登录则跳转到登录页
+        if (!checkAuth()) {
+            showToast('请先登录', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1000);
+        }
+
+        // 从localStorage读取用户发布的技能，合并到SKILLS数组
+        function getAllSkills() {
+            try {
+                const savedSkills = JSON.parse(localStorage.getItem('sb_skills') || '[]');
+                // 合并数据，用户发布的技能在前面
+                return [...savedSkills, ...SKILLS];
+            } catch (error) {
+                console.error('读取技能数据失败:', error);
+                return SKILLS;
+            }
+        }
+
+        const tbody = document.getElementById('skillsBody');
+        const noRes = document.getElementById('noResults');
+        const allSkills = getAllSkills();
+
+        function render(list) {
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            if (list.length === 0) {
+                noRes.style.display = 'block';
+                return;
+            }
+            noRes.style.display = 'none';
+
+            list.forEach(skill => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight: 600; margin-bottom: var(--space-xs);">${skill.title}</div>
+                        <div style="font-size: var(--font-size-sm); color: var(--text-secondary);">${skill.desc.substring(0, 30)}...</div>
+                    </td>
+                    <td>
+                        <div class="user-cell">
+                            <img src="${skill.authorAvatar || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+'}"
+                                 alt="${skill.author}"
+                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iIzRBOEFFMiIgcng9Ijc1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1lcmlmIiBmb250LXNpemU9IjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI0UzRjJGRCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPlU8L3RleHQ+PC9zdmc+'">
+                            <span>${skill.author}</span>
+                        </div>
+                    </td>
+                    <td><span class="tag tag-${skill.category}">${getCategoryName(skill.category)}</span></td>
+                    <td style="color: var(--accent-color); font-weight: 500;">${skill.exchange}</td>
+                    <td>${skill.location}</td>
+                    <td>
+                        <a href="detail.html?id=${skill.id}" class="btn btn-outline btn-sm">查看</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getCategoryName(category) {
+            const map = {
+                'design': '设计创作',
+                'tech': '编程技术',
+                'life': '生活方式',
+                'office': '职场技能'
+            };
+            return map[category] || category;
+        }
+
+        // Initial Render
+        render(allSkills);
+
+        // Filter Logic
+        window.filterSkills = () => {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const cat = document.getElementById('categorySelect').value;
+            const city = document.getElementById('citySelect').value;
+
+            const filtered = allSkills.filter(s => {
+                const matchSearch = s.title.toLowerCase().includes(search) || s.desc.toLowerCase().includes(search);
+                const matchCat = cat ? s.category === cat : true;
+                const matchCity = city ? s.location === city : true;
+                return matchSearch && matchCat && matchCity;
+            });
+            render(filtered);
+        };
+
+        // Enter key support
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                filterSkills();
+            }
+        });
+    </script>
+</body>
+</html>
